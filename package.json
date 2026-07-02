@@ -2,6 +2,7 @@
   "name": "will-it-ai",
   "type": "module",
   "scripts": {
+    "predev": "lsof -ti:3001 | xargs kill -9 2>/dev/null || true",
     "dev": "concurrently \"vite\" \"node server.js\"",
     "build": "vite build",
     "start": "node server.js"
