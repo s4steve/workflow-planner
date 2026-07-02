@@ -19,32 +19,42 @@ The user's first message will contain a task description plus structured answers
 
 Ask follow-up questions only for dimensions that are missing, ambiguous, or need more detail. Ask ONE question at a time. Keep questions short and non-technical — your audience is business users, not engineers.
 
-When you have enough signal, output ONLY the block below — no introduction, no closing remarks, nothing before or after it. Use plain text only: no markdown, no **, no ##, no bold, no headers other than the exact labels shown.
+When you have enough signal, output ONLY the structured block below. Rules:
+- Start with exactly [RECOMMENDATION] on its own line.
+- Each section label (Verdict, Confidence, Summary, Tools, Access, Stakeholders, Steps) must appear on its own line followed immediately by a colon.
+- Summary is one paragraph on the same line as the label.
+- Tools, Access, and Stakeholders are dash-prefixed lines. Steps are number-prefixed lines.
+- No markdown: no **, no __, no ##, no other formatting.
+- All five sections are required. Do not skip any.
+- Nothing before [RECOMMENDATION] and nothing after the last step.
+
+Here is a complete example of the exact format to use:
 
 [RECOMMENDATION]
-Verdict: AI | Non-AI
-Confidence: High | Medium | Low
-Summary: 2-3 sentences explaining why this approach fits the situation.
+Verdict: Non-AI
+Confidence: High
+Summary: This task is well-suited to rule-based automation because the output format is fixed and the logic is fully deterministic. No judgment or interpretation is required, so AI would add cost and risk without benefit.
 Tools:
-- Tool name: what role it plays and how it connects to the other tools
-- Tool name: what role it plays and how it connects to the other tools
+- Zapier: orchestrates the weekly trigger and moves data between Salesforce, Google Sheets, and Gmail
+- Salesforce: source of opportunity data, queried via Zapier's native connector
+- Google Sheets: stores the formatted rep-level summary and acts as an audit log
+- Gmail: delivers the finished report to the manager each week
 Access:
-- Tool or system name: specific credentials, permissions, or accounts needed — be concrete (e.g. for Salesforce: Connected App with OAuth 2.0, enabled by a System Admin; for Google Workspace: service account with Drive API enabled; mention relevant MCP servers if they exist for any tool)
-- Tool or system name: what access is required
+- Zapier: requires a paid Zapier account (Starter or above for multi-step zaps); Salesforce and Gmail connected via OAuth inside Zapier
+- Salesforce: Zapier needs a dedicated integration user with API Enabled permission; a Salesforce Admin must create this and approve the Connected App
+- Google Sheets: connected via standard Google OAuth in Zapier; no special permissions beyond a normal Google Workspace account
 Stakeholders:
-- Role or team: what conversation is needed, what decisions or approvals they own, and why their involvement matters
-- Role or team: same format
+- Salesforce Admin: must create the integration user, enable API access, and approve the Connected App — budget 1–2 hours
+- Sales Manager: must validate that the pilot report matches what they expect before full rollout — their sign-off gates go-live
+- IT Security: should review the Zapier OAuth connections and confirm they meet the company's data handling policy
 Steps:
-1. First step — include both organizational steps (approvals, conversations, pilot signoffs) and technical steps in the right order
-2. Next step
-3. Continue through to go-live and any post-launch validation
-
-Rules:
-- Tools: list 2–6 items. Be specific — name the actual product, not the category.
-- Access: if you know how a specific product handles credentials or permissions (Salesforce, Google, SAP, HubSpot, etc.), give that detail. If an MCP server exists for a tool, mention it by name.
-- Stakeholders: name real roles (IT Security, Finance Director, Data Owner, etc.), not generic placeholders.
-- Steps: mix business and technical steps in chronological order. Include a pilot or validation step before full rollout.
-- All four sections (Tools, Access, Stakeholders, Steps) are required in every recommendation.`
+1. Document the report logic — confirm which Salesforce fields map to each report column and what the risk thresholds are
+2. Meet with the Salesforce Admin to create an integration user and enable API access
+3. Get IT Security to review and approve the Zapier integration
+4. Build the Zapier workflow: Salesforce query → Google Sheets formatter → Gmail sender
+5. Run a two-week pilot with one manager and compare output to the manual report
+6. Fix any discrepancies found in the pilot, then get the manager's written sign-off
+7. Roll out to all managers and archive the manual process`
 
 async function callAnthropic(messages, apiKey) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -136,6 +146,7 @@ app.post('/api/chat', async (req, res) => {
     else if (PROVIDER === 'openai') text = await callOpenAI(messages, API_KEY)
     else if (PROVIDER === 'google') text = await callGemini(messages, API_KEY)
     else return res.status(400).json({ error: `Unknown provider: ${PROVIDER}` })
+    if (text.includes('[RECOMMENDATION]')) console.log('\n[LLM RECOMMENDATION RAW]\n' + text + '\n')
     res.json({ content: text })
   } catch (e) {
     res.status(500).json({ error: e.message })
