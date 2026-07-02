@@ -474,6 +474,17 @@ button.add-btn:hover:not(:disabled) { background: #e0e7ff; }
   .plan-body { padding: 16px 12px 48px; }
 }
 
+/* Planning state */
+.planning-msg { display: flex; align-items: center; gap: 10px; }
+
+.planning-dots { display: inline-flex; gap: 4px; align-items: center; }
+.planning-dots span {
+  width: 6px; height: 6px; border-radius: 50%; background: #aaa;
+  animation: bounce .9s infinite;
+}
+.planning-dots span:nth-child(2) { animation-delay: .15s; }
+.planning-dots span:nth-child(3) { animation-delay: .3s; }
+
 /* ── Input row ── */
 .input-row {
   display: flex;
