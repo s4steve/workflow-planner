@@ -134,6 +134,77 @@ body {
 .checkbox-label:hover { border-color: #6366f1; background: #f0f0ff; }
 .checkbox-label input[type="checkbox"] { accent-color: #6366f1; }
 
+.tools-section { margin-top: 4px; }
+
+.tool-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.custom-tool-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.custom-tool-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: .875rem;
+  outline: none;
+}
+
+.custom-tool-row input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+
+button.add-btn {
+  padding: 8px 16px;
+  font-size: .875rem;
+  background: #f0f0ff;
+  color: #6366f1;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+}
+
+button.add-btn:hover:not(:disabled) { background: #e0e7ff; }
+
+.custom-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.custom-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #6366f1;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.custom-tag button {
+  background: none;
+  color: rgba(255,255,255,.8);
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+  width: auto;
+  border-radius: 0;
+  min-width: unset;
+}
+
+.custom-tag button:hover { color: #fff; background: none; }
+
+.tools-summary {
+  margin-top: 10px;
+  font-size: .8rem;
+  color: #666;
+  font-style: italic;
+}
+
 @media (max-width: 560px) {
   .intake-grid { grid-template-columns: 1fr; }
 }

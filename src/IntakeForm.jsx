@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 const FIELDS = [
   {
     id: 'determinism',
@@ -49,7 +51,7 @@ const FIELDS = [
   {
     id: 'cost',
     label: 'Cost tolerance',
-    description: 'Some solutions carry ongoing per-use costs. What\'s your appetite for that?',
+    description: "Some solutions carry ongoing per-use costs. What's your appetite for that?",
     type: 'select',
     options: [
       'Minimize cost — free or near-free only',
@@ -72,6 +74,29 @@ const FIELDS = [
   },
 ]
 
+const COMMON_TOOLS = [
+  'Microsoft Excel',
+  'Google Sheets',
+  'Outlook / Exchange',
+  'Gmail',
+  'Microsoft Teams',
+  'Slack',
+  'SharePoint',
+  'Google Drive',
+  'Salesforce',
+  'HubSpot',
+  'QuickBooks',
+  'SAP',
+  'Power BI',
+  'Tableau',
+  'Zapier',
+  'Power Automate',
+  'SQL / Database',
+  'Notion',
+  'Airtable',
+  'Microsoft Dynamics',
+]
+
 const defaults = Object.fromEntries(
   FIELDS.map(f => [f.id, f.type === 'checkbox' ? [] : f.options[0]])
 )
@@ -80,14 +105,26 @@ function toggle(arr, val) {
   return arr.includes(val) ? arr.filter(v => v !== val) : [...arr, val]
 }
 
-import { useState } from 'react'
-
 export default function IntakeForm({ onSubmit }) {
   const [description, setDescription] = useState('')
   const [values, setValues] = useState(defaults)
+  const [selectedTools, setSelectedTools] = useState([])
+  const [customTools, setCustomTools] = useState([])
+  const [customInput, setCustomInput] = useState('')
 
   function set(id, val) {
     setValues(v => ({ ...v, [id]: val }))
+  }
+
+  function addCustomTool() {
+    const name = customInput.trim()
+    if (!name || customTools.includes(name) || selectedTools.includes(name)) return
+    setCustomTools(t => [...t, name])
+    setCustomInput('')
+  }
+
+  function handleCustomKeyDown(e) {
+    if (e.key === 'Enter') { e.preventDefault(); addCustomTool() }
   }
 
   function handleSubmit(e) {
@@ -97,8 +134,12 @@ export default function IntakeForm({ onSubmit }) {
       const answer = Array.isArray(v) ? (v.length ? v.join(', ') : 'None selected') : v
       return `• ${f.label}: ${answer}`
     })
+    const allTools = [...selectedTools, ...customTools]
+    lines.push(`• Tools / systems in use: ${allTools.length ? allTools.join(', ') : 'None specified'}`)
     onSubmit(`Task description: ${description}\n\nAdditional context:\n${lines.join('\n')}`)
   }
+
+  const allTools = [...selectedTools, ...customTools]
 
   return (
     <form className="intake" onSubmit={handleSubmit}>
@@ -144,6 +185,60 @@ export default function IntakeForm({ onSubmit }) {
             )}
           </div>
         ))}
+      </div>
+
+      {/* Tools & integrations */}
+      <div className="intake-field full tools-section">
+        <label>Tools &amp; systems you work with</label>
+        <p className="field-hint">Select any tools this automation should connect to or work alongside. Add others not listed below.</p>
+
+        <div className="checkbox-group tool-grid">
+          {COMMON_TOOLS.map(t => (
+            <label key={t} className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={selectedTools.includes(t)}
+                onChange={() => setSelectedTools(s => toggle(s, t))}
+              />
+              {t}
+            </label>
+          ))}
+        </div>
+
+        <div className="custom-tool-row">
+          <input
+            type="text"
+            value={customInput}
+            onChange={e => setCustomInput(e.target.value)}
+            onKeyDown={handleCustomKeyDown}
+            placeholder="Add another tool…"
+            maxLength={60}
+          />
+          <button type="button" className="add-btn" onClick={addCustomTool} disabled={!customInput.trim()}>
+            Add
+          </button>
+        </div>
+
+        {customTools.length > 0 && (
+          <div className="custom-tags">
+            {customTools.map(t => (
+              <span key={t} className="custom-tag">
+                {t}
+                <button
+                  type="button"
+                  aria-label={`Remove ${t}`}
+                  onClick={() => setCustomTools(c => c.filter(x => x !== t))}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+
+        {allTools.length > 0 && (
+          <p className="tools-summary">{allTools.length} tool{allTools.length !== 1 ? 's' : ''} selected: {allTools.join(', ')}</p>
+        )}
       </div>
 
       <button type="submit" disabled={!description.trim()}>Analyze →</button>
