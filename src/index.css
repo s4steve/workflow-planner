@@ -281,97 +281,197 @@ button.add-btn:hover:not(:disabled) { background: #e0e7ff; }
   30%           { transform: translateY(-6px); }
 }
 
-/* ── Recommendation card ── */
-.recommendation {
+/* ── Plan page ── */
+.plan-page {
+  min-height: 100vh;
+  background: #f0f0f5;
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.plan-header h1 { font-size: 1.15rem; }
+
+.plan-header-actions { display: flex; align-items: center; gap: 10px; }
+
+.plan-body {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Hero */
+.plan-hero {
+  border-radius: 12px;
+  padding: 28px 32px;
+  border: 1px solid transparent;
+}
+
+.plan-hero.ai     { background: #ecfdf5; border-color: #6ee7b7; }
+.plan-hero.non-ai { background: #fef2f2; border-color: #fca5a5; }
+
+.plan-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.plan-verdict {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.plan-hero.ai     .plan-verdict { color: #065f46; }
+.plan-hero.non-ai .plan-verdict { color: #991b1b; }
+
+.plan-confidence {
+  font-size: .78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.confidence-high   { background: #d1fae5; color: #065f46; }
+.confidence-medium { background: #fef9c3; color: #854d0e; }
+.confidence-low    { background: #fee2e2; color: #991b1b; }
+
+.plan-summary {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #2d2d2d;
+}
+
+/* Two-column grid */
+.plan-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Cards */
+.plan-card {
+  background: #fff;
+  border: 1px solid #e5e5e5;
   border-radius: 12px;
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  align-self: stretch;
-  margin-top: 8px;
+  gap: 14px;
 }
 
-.recommendation.ai     { background: #ecfdf5; border: 1px solid #6ee7b7; }
-.recommendation.non-ai { background: #fef2f2; border: 1px solid #fca5a5; }
-
-.rec-header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-
-.verdict {
-  font-size: 1.2rem;
+.plan-card-title {
+  font-size: .95rem;
   font-weight: 700;
+  color: #1a1a1a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.recommendation.ai     .verdict { color: #065f46; }
-.recommendation.non-ai .verdict { color: #991b1b; }
 
-.confidence { font-size: .85rem; color: #555; }
-.rec-summary { line-height: 1.6; font-size: .95rem; }
+.plan-icon { font-size: 1rem; }
 
-.rec-section { display: flex; flex-direction: column; gap: 8px; }
-
-.rec-section h3 {
+.plan-card-hint {
   font-size: .8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: #888;
+  color: #777;
+  line-height: 1.45;
+  margin-top: -6px;
 }
 
-.tool-list {
+/* Named lists (Tools, Access, Stakeholders) */
+.named-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
-.tool-list li {
-  font-size: .9rem;
-  line-height: 1.45;
-  padding: 8px 12px;
-  background: rgba(255,255,255,.65);
-  border-radius: 7px;
-  border: 1px solid rgba(0,0,0,.07);
+.named-list li {
+  font-size: .875rem;
+  line-height: 1.5;
+  padding: 10px 14px;
+  background: #f8f8fb;
+  border-radius: 8px;
+  border-left: 3px solid #6366f1;
 }
 
-.tool-name { font-weight: 600; }
-.tool-desc { color: #444; }
+.named-list-name {
+  font-weight: 600;
+  color: #1a1a1a;
+}
 
-.workflow-list {
+.named-list-desc { color: #444; }
+
+/* Implementation steps */
+.plan-steps {
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding-left: 0;
-  list-style: none;
-  counter-reset: step;
+  padding: 0;
 }
 
-.workflow-list li {
-  counter-increment: step;
+.plan-steps li {
   display: flex;
-  gap: 12px;
+  gap: 16px;
   align-items: flex-start;
-  font-size: .9rem;
-  line-height: 1.5;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(0,0,0,.06);
+  padding: 14px 0;
+  border-bottom: 1px solid #f0f0f0;
 }
 
-.workflow-list li:last-child { border-bottom: none; }
+.plan-steps li:last-child { border-bottom: none; }
 
-.workflow-list li::before {
-  content: counter(step);
+.step-marker {
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: rgba(0,0,0,.1);
-  color: #444;
-  font-size: .75rem;
+  background: #6366f1;
+  color: #fff;
+  font-size: .78rem;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: 1px;
+}
+
+.step-content {
+  font-size: .9rem;
+  line-height: 1.55;
+  color: #222;
+  padding-top: 4px;
+}
+
+.plan-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+@media (max-width: 620px) {
+  .plan-grid-2 { grid-template-columns: 1fr; }
+  .plan-hero { padding: 20px; }
+  .plan-body { padding: 16px 12px 48px; }
 }
 
 /* ── Input row ── */

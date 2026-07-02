@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import IntakeForm from './IntakeForm'
+import PlanPage from './PlanPage'
 
-const KNOWN_SECTIONS = ['Verdict', 'Confidence', 'Summary', 'Tools', 'Workflow']
+const KNOWN_SECTIONS = ['Verdict', 'Confidence', 'Summary', 'Tools', 'Access', 'Stakeholders', 'Steps']
 
 function parseRecommendation(text) {
   if (!text.includes('[RECOMMENDATION]')) return null
@@ -12,7 +13,6 @@ function parseRecommendation(text) {
   let lines = []
 
   for (const raw of body.split('\n')) {
-    // Strip markdown bold/italic so "**Tools:**" matches the same as "Tools:"
     const line = raw.trim().replace(/\*\*/g, '').replace(/^#+\s*/, '')
     const header = KNOWN_SECTIONS.find(s => line.startsWith(`${s}:`))
     if (header) {
@@ -21,63 +21,25 @@ function parseRecommendation(text) {
       const rest = line.slice(header.length + 1).trim()
       lines = rest ? [rest] : []
     } else if (current && line) {
-      // Strip list markers and leftover markdown from content lines
       lines.push(line.replace(/^[-•*\d.]+\s*/, '').replace(/\*\*/g, ''))
     }
   }
   if (current) sections[current] = lines
 
-  const parseTool = (s) => {
+  const parseNamed = (s) => {
     const i = s.indexOf(':')
     return i > 0 ? { name: s.slice(0, i).trim(), desc: s.slice(i + 1).trim() } : { name: s, desc: '' }
   }
 
   return {
-    verdict:    sections.Verdict?.[0]             || '',
-    confidence: sections.Confidence?.[0]          || '',
-    summary:   (sections.Summary  || []).join(' ') || '',  // join in case LLM wraps across lines
-    tools:     (sections.Tools    || []).filter(Boolean).map(parseTool),
-    workflow:  (sections.Workflow || []).filter(Boolean),
+    verdict:      sections.Verdict?.[0]              || '',
+    confidence:   sections.Confidence?.[0]           || '',
+    summary:     (sections.Summary      || []).join(' ') || '',
+    tools:       (sections.Tools        || []).filter(Boolean).map(parseNamed),
+    access:      (sections.Access       || []).filter(Boolean).map(parseNamed),
+    stakeholders:(sections.Stakeholders || []).filter(Boolean).map(parseNamed),
+    steps:       (sections.Steps        || []).filter(Boolean),
   }
-}
-
-function Recommendation({ rec, onRestart }) {
-  const isAI = !rec.verdict.toLowerCase().includes('non')
-  return (
-    <div className={`recommendation ${isAI ? 'ai' : 'non-ai'}`}>
-      <div className="rec-header">
-        <div className="verdict">{isAI ? '✓ Use AI' : '✗ Not the right fit for AI'}</div>
-        <div className="confidence">Confidence: {rec.confidence}</div>
-      </div>
-
-      <p className="rec-summary">{rec.summary}</p>
-
-      {rec.tools.length > 0 && (
-        <div className="rec-section">
-          <h3>Tools</h3>
-          <ul className="tool-list">
-            {rec.tools.map((t, i) => (
-              <li key={i}>
-                <span className="tool-name">{t.name}</span>
-                {t.desc && <span className="tool-desc"> — {t.desc}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {rec.workflow.length > 0 && (
-        <div className="rec-section">
-          <h3>Workflow</h3>
-          <ol className="workflow-list">
-            {rec.workflow.map((step, i) => <li key={i}>{step}</li>)}
-          </ol>
-        </div>
-      )}
-
-      <button onClick={onRestart}>Start over</button>
-    </div>
-  )
 }
 
 export default function Chat({ onReconfigure }) {
@@ -136,6 +98,10 @@ export default function Chat({ onReconfigure }) {
     setPhase('intake')
   }
 
+  if (phase === 'done' && recommendation) {
+    return <PlanPage rec={recommendation} onRestart={restart} onReconfigure={onReconfigure} />
+  }
+
   return (
     <div className="chat">
       <header>
@@ -152,33 +118,28 @@ export default function Chat({ onReconfigure }) {
         </div>
       )}
 
-      {phase !== 'intake' && (
+      {phase === 'chat' && (
         <>
           <div className="messages">
             {/* skip messages[0] — the raw intake blob sent to the LLM */}
             {messages.slice(1).map((m, i) => (
               <div key={i} className={`message ${m.role}`}>{m.content}</div>
             ))}
-
             {loading && <div className="message assistant loading"><span /><span /><span /></div>}
             {error && <p className="error">{error}</p>}
-            {recommendation && <Recommendation rec={recommendation} onRestart={restart} />}
-
             <div ref={bottomRef} />
           </div>
 
-          {phase === 'chat' && (
-            <form className="input-row" onSubmit={handleChatSubmit}>
-              <input
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                placeholder="Type your answer…"
-                disabled={loading}
-                autoFocus
-              />
-              <button type="submit" disabled={loading || !input.trim()}>Send</button>
-            </form>
-          )}
+          <form className="input-row" onSubmit={handleChatSubmit}>
+            <input
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              placeholder="Type your answer…"
+              disabled={loading}
+              autoFocus
+            />
+            <button type="submit" disabled={loading || !input.trim()}>Send</button>
+          </form>
         </>
       )}
     </div>

@@ -15,31 +15,36 @@ if (existsSync('.env')) {
 
 const SYSTEM_PROMPT = `You help business users decide whether their automation problem should be solved with AI or a simpler non-AI approach.
 
-The user's first message will contain a task description plus structured answers to common questions (output requirements, frequency, volume, data sensitivity, maintainer, cost tolerance). Use this as your starting context — do NOT re-ask anything already answered there.
+The user's first message will contain a task description plus structured answers to common questions (output requirements, frequency, volume, data sensitivity, maintainer, cost tolerance, and tools already in use). Use this as your starting context — do NOT re-ask anything already answered there.
 
 Ask follow-up questions only for dimensions that are missing, ambiguous, or need more detail. Ask ONE question at a time. Keep questions short and non-technical — your audience is business users, not engineers.
 
-When you have enough signal to make a confident recommendation, output ONLY the block below — no introduction, no closing remarks, nothing before or after it. Use plain text, no markdown formatting.
+When you have enough signal, output ONLY the block below — no introduction, no closing remarks, nothing before or after it. Use plain text only: no markdown, no **, no ##, no bold, no headers other than the exact labels shown.
 
 [RECOMMENDATION]
 Verdict: AI | Non-AI
 Confidence: High | Medium | Low
-Summary: 2-3 sentences explaining the reasoning.
+Summary: 2-3 sentences explaining why this approach fits the situation.
 Tools:
-- Tool name: what role it plays in this workflow
-- Tool name: what role it plays in this workflow
-Workflow:
-1. First step — what triggers or starts the process
-2. What happens next
-3. Continue through to the end result
+- Tool name: what role it plays and how it connects to the other tools
+- Tool name: what role it plays and how it connects to the other tools
+Access:
+- Tool or system name: specific credentials, permissions, or accounts needed — be concrete (e.g. for Salesforce: Connected App with OAuth 2.0, enabled by a System Admin; for Google Workspace: service account with Drive API enabled; mention relevant MCP servers if they exist for any tool)
+- Tool or system name: what access is required
+Stakeholders:
+- Role or team: what conversation is needed, what decisions or approvals they own, and why their involvement matters
+- Role or team: same format
+Steps:
+1. First step — include both organizational steps (approvals, conversations, pilot signoffs) and technical steps in the right order
+2. Next step
+3. Continue through to go-live and any post-launch validation
 
-Rules — follow these exactly:
-- No markdown: no **, no ##, no bullet symbols other than the leading dash on tool lines.
-- List 2–5 tools. Be specific: "Power Automate" not "a workflow tool", "Claude API" not "an AI service".
-- For Non-AI: use concrete tools (Excel, Power Automate, Zapier, SQL, Python, etc.) and show how data moves between them.
-- For AI: name the AI model/API plus supporting tools (orchestration script, database, delivery channel) and show the full data flow.
-- Keep each workflow step to one short sentence.
-- Tools and Workflow sections are required in every recommendation.`
+Rules:
+- Tools: list 2–6 items. Be specific — name the actual product, not the category.
+- Access: if you know how a specific product handles credentials or permissions (Salesforce, Google, SAP, HubSpot, etc.), give that detail. If an MCP server exists for a tool, mention it by name.
+- Stakeholders: name real roles (IT Security, Finance Director, Data Owner, etc.), not generic placeholders.
+- Steps: mix business and technical steps in chronological order. Include a pilot or validation step before full rollout.
+- All four sections (Tools, Access, Stakeholders, Steps) are required in every recommendation.`
 
 async function callAnthropic(messages, apiKey) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -49,7 +54,7 @@ async function callAnthropic(messages, apiKey) {
       'anthropic-version': '2023-06-01',
       'content-type': 'application/json'
     },
-    body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1024, system: SYSTEM_PROMPT, messages })
+    body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 2048, system: SYSTEM_PROMPT, messages })
   })
   const data = await r.json()
   if (!r.ok) throw new Error(data.error?.message || 'Anthropic API error')
@@ -62,6 +67,7 @@ async function callOpenAI(messages, apiKey) {
     headers: { 'Authorization': `Bearer ${apiKey}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       model: 'gpt-4o',
+      max_tokens: 2048,
       messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages]
     })
   })
