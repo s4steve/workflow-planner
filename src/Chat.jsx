@@ -12,7 +12,8 @@ function parseRecommendation(text) {
   let lines = []
 
   for (const raw of body.split('\n')) {
-    const line = raw.trim()
+    // Strip markdown bold/italic so "**Tools:**" matches the same as "Tools:"
+    const line = raw.trim().replace(/\*\*/g, '').replace(/^#+\s*/, '')
     const header = KNOWN_SECTIONS.find(s => line.startsWith(`${s}:`))
     if (header) {
       if (current) sections[current] = lines
@@ -20,7 +21,8 @@ function parseRecommendation(text) {
       const rest = line.slice(header.length + 1).trim()
       lines = rest ? [rest] : []
     } else if (current && line) {
-      lines.push(line.replace(/^[-•*\d.]+\s*/, ''))
+      // Strip list markers and leftover markdown from content lines
+      lines.push(line.replace(/^[-•*\d.]+\s*/, '').replace(/\*\*/g, ''))
     }
   }
   if (current) sections[current] = lines
@@ -31,11 +33,11 @@ function parseRecommendation(text) {
   }
 
   return {
-    verdict:    sections.Verdict?.[0]    || '',
-    confidence: sections.Confidence?.[0] || '',
-    summary:    sections.Summary?.[0]    || '',
-    tools:     (sections.Tools    || []).map(parseTool),
-    workflow:  (sections.Workflow || []),
+    verdict:    sections.Verdict?.[0]             || '',
+    confidence: sections.Confidence?.[0]          || '',
+    summary:   (sections.Summary  || []).join(' ') || '',  // join in case LLM wraps across lines
+    tools:     (sections.Tools    || []).filter(Boolean).map(parseTool),
+    workflow:  (sections.Workflow || []).filter(Boolean),
   }
 }
 

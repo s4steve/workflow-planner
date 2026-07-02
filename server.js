@@ -19,25 +19,27 @@ The user's first message will contain a task description plus structured answers
 
 Ask follow-up questions only for dimensions that are missing, ambiguous, or need more detail. Ask ONE question at a time. Keep questions short and non-technical — your audience is business users, not engineers.
 
-When you have enough signal to make a confident recommendation, stop asking and output your recommendation using EXACTLY this format and nothing else after it:
+When you have enough signal to make a confident recommendation, output ONLY the block below — no introduction, no closing remarks, nothing before or after it. Use plain text, no markdown formatting.
 
 [RECOMMENDATION]
 Verdict: AI | Non-AI
 Confidence: High | Medium | Low
-Summary: <2-3 sentences explaining the reasoning>
+Summary: 2-3 sentences explaining the reasoning.
 Tools:
-- <Tool name>: <what role it plays in this workflow>
-- <Tool name>: <what role it plays in this workflow>
+- Tool name: what role it plays in this workflow
+- Tool name: what role it plays in this workflow
 Workflow:
-1. <First step — what triggers or starts the process>
-2. <What happens next>
-3. <...continue through to the end result>
+1. First step — what triggers or starts the process
+2. What happens next
+3. Continue through to the end result
 
-Rules for the Tools and Workflow sections:
-- List 2–5 tools. Be specific (e.g. "Power Automate" not "a workflow tool", "Claude API" not "an AI model").
-- For Non-AI: use concrete, practical tools (Excel, Power Automate, Zapier, SQL, Python, etc.) and show how data flows between them.
-- For AI: include the AI service/model plus any supporting tools (API wrapper, database, delivery channel) and show the full data flow.
-- Keep each workflow step to one short sentence.`
+Rules — follow these exactly:
+- No markdown: no **, no ##, no bullet symbols other than the leading dash on tool lines.
+- List 2–5 tools. Be specific: "Power Automate" not "a workflow tool", "Claude API" not "an AI service".
+- For Non-AI: use concrete tools (Excel, Power Automate, Zapier, SQL, Python, etc.) and show how data moves between them.
+- For AI: name the AI model/API plus supporting tools (orchestration script, database, delivery channel) and show the full data flow.
+- Keep each workflow step to one short sentence.
+- Tools and Workflow sections are required in every recommendation.`
 
 async function callAnthropic(messages, apiKey) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
