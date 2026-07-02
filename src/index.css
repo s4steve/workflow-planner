@@ -216,13 +216,15 @@ body {
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
   align-self: stretch;
   margin-top: 8px;
 }
 
 .recommendation.ai     { background: #ecfdf5; border: 1px solid #6ee7b7; }
 .recommendation.non-ai { background: #fef2f2; border: 1px solid #fca5a5; }
+
+.rec-header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 
 .verdict {
   font-size: 1.2rem;
@@ -232,7 +234,74 @@ body {
 .recommendation.non-ai .verdict { color: #991b1b; }
 
 .confidence { font-size: .85rem; color: #555; }
-.recommendation p { line-height: 1.55; font-size: .95rem; }
+.rec-summary { line-height: 1.6; font-size: .95rem; }
+
+.rec-section { display: flex; flex-direction: column; gap: 8px; }
+
+.rec-section h3 {
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #888;
+}
+
+.tool-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tool-list li {
+  font-size: .9rem;
+  line-height: 1.45;
+  padding: 8px 12px;
+  background: rgba(255,255,255,.65);
+  border-radius: 7px;
+  border: 1px solid rgba(0,0,0,.07);
+}
+
+.tool-name { font-weight: 600; }
+.tool-desc { color: #444; }
+
+.workflow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.workflow-list li {
+  counter-increment: step;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: .9rem;
+  line-height: 1.5;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+
+.workflow-list li:last-child { border-bottom: none; }
+
+.workflow-list li::before {
+  content: counter(step);
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.1);
+  color: #444;
+  font-size: .75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
 
 /* ── Input row ── */
 .input-row {

@@ -25,7 +25,19 @@ When you have enough signal to make a confident recommendation, stop asking and 
 Verdict: AI | Non-AI
 Confidence: High | Medium | Low
 Summary: <2-3 sentences explaining the reasoning>
-Suggested approach: <if Non-AI: a specific practical tool or method, e.g. "Excel formula + scheduled macro", "Zapier workflow", "SQL report", "simple Python script"; if AI: brief note on a suitable AI approach>`
+Tools:
+- <Tool name>: <what role it plays in this workflow>
+- <Tool name>: <what role it plays in this workflow>
+Workflow:
+1. <First step — what triggers or starts the process>
+2. <What happens next>
+3. <...continue through to the end result>
+
+Rules for the Tools and Workflow sections:
+- List 2–5 tools. Be specific (e.g. "Power Automate" not "a workflow tool", "Claude API" not "an AI model").
+- For Non-AI: use concrete, practical tools (Excel, Power Automate, Zapier, SQL, Python, etc.) and show how data flows between them.
+- For AI: include the AI service/model plus any supporting tools (API wrapper, database, delivery channel) and show the full data flow.
+- Keep each workflow step to one short sentence.`
 
 async function callAnthropic(messages, apiKey) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {

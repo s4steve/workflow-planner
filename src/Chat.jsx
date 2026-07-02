@@ -1,18 +1,81 @@
 import { useState, useRef, useEffect } from 'react'
 import IntakeForm from './IntakeForm'
 
+const KNOWN_SECTIONS = ['Verdict', 'Confidence', 'Summary', 'Tools', 'Workflow']
+
 function parseRecommendation(text) {
   if (!text.includes('[RECOMMENDATION]')) return null
-  const get = (label) => {
-    const match = text.match(new RegExp(`${label}:\\s*(.+)`))
-    return match ? match[1].trim() : ''
+  const body = text.split('[RECOMMENDATION]')[1]
+
+  const sections = {}
+  let current = null
+  let lines = []
+
+  for (const raw of body.split('\n')) {
+    const line = raw.trim()
+    const header = KNOWN_SECTIONS.find(s => line.startsWith(`${s}:`))
+    if (header) {
+      if (current) sections[current] = lines
+      current = header
+      const rest = line.slice(header.length + 1).trim()
+      lines = rest ? [rest] : []
+    } else if (current && line) {
+      lines.push(line.replace(/^[-•*\d.]+\s*/, ''))
+    }
   }
+  if (current) sections[current] = lines
+
+  const parseTool = (s) => {
+    const i = s.indexOf(':')
+    return i > 0 ? { name: s.slice(0, i).trim(), desc: s.slice(i + 1).trim() } : { name: s, desc: '' }
+  }
+
   return {
-    verdict: get('Verdict'),
-    confidence: get('Confidence'),
-    summary: get('Summary'),
-    approach: get('Suggested approach'),
+    verdict:    sections.Verdict?.[0]    || '',
+    confidence: sections.Confidence?.[0] || '',
+    summary:    sections.Summary?.[0]    || '',
+    tools:     (sections.Tools    || []).map(parseTool),
+    workflow:  (sections.Workflow || []),
   }
+}
+
+function Recommendation({ rec, onRestart }) {
+  const isAI = !rec.verdict.toLowerCase().includes('non')
+  return (
+    <div className={`recommendation ${isAI ? 'ai' : 'non-ai'}`}>
+      <div className="rec-header">
+        <div className="verdict">{isAI ? '✓ Use AI' : '✗ Not the right fit for AI'}</div>
+        <div className="confidence">Confidence: {rec.confidence}</div>
+      </div>
+
+      <p className="rec-summary">{rec.summary}</p>
+
+      {rec.tools.length > 0 && (
+        <div className="rec-section">
+          <h3>Tools</h3>
+          <ul className="tool-list">
+            {rec.tools.map((t, i) => (
+              <li key={i}>
+                <span className="tool-name">{t.name}</span>
+                {t.desc && <span className="tool-desc"> — {t.desc}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {rec.workflow.length > 0 && (
+        <div className="rec-section">
+          <h3>Workflow</h3>
+          <ol className="workflow-list">
+            {rec.workflow.map((step, i) => <li key={i}>{step}</li>)}
+          </ol>
+        </div>
+      )}
+
+      <button onClick={onRestart}>Start over</button>
+    </div>
+  )
 }
 
 export default function Chat({ onReconfigure }) {
@@ -71,8 +134,6 @@ export default function Chat({ onReconfigure }) {
     setPhase('intake')
   }
 
-  const isAI = recommendation && !recommendation.verdict.toLowerCase().includes('non')
-
   return (
     <div className="chat">
       <header>
@@ -99,18 +160,7 @@ export default function Chat({ onReconfigure }) {
 
             {loading && <div className="message assistant loading"><span /><span /><span /></div>}
             {error && <p className="error">{error}</p>}
-
-            {recommendation && (
-              <div className={`recommendation ${isAI ? 'ai' : 'non-ai'}`}>
-                <div className="verdict">{isAI ? '✓ Use AI' : '✗ Not the right fit for AI'}</div>
-                <div className="confidence">Confidence: {recommendation.confidence}</div>
-                <p>{recommendation.summary}</p>
-                {recommendation.approach && (
-                  <p><strong>Suggested approach:</strong> {recommendation.approach}</p>
-                )}
-                <button onClick={restart}>Start over</button>
-              </div>
-            )}
+            {recommendation && <Recommendation rec={recommendation} onRestart={restart} />}
 
             <div ref={bottomRef} />
           </div>
